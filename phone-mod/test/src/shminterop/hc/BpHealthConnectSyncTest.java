@@ -43,7 +43,7 @@ public final class BpHealthConnectSyncTest {
         Instant t = Instant.ofEpochMilli(TIME);
         ZoneOffset local = ZoneId.systemDefault().getRules().getOffset(t);
         check(BpHealthConnectSync.zoneOffset(-10800000L, t).equals(ZoneOffset.ofHours(-3)), "negative offset");
-        check(BpHealthConnectSync.zoneOffset(0L, t).equals(local), "missing offset uses the phone's zone");
+        check(BpHealthConnectSync.zoneOffset(0L, t).equals(ZoneOffset.UTC), "zero is UTC");
         check(BpHealthConnectSync.zoneOffset(Long.MAX_VALUE, t).equals(local), "impossible offset uses the phone's zone");
 
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");

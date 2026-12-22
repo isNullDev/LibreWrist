@@ -55,10 +55,10 @@ public final class BpHealthConnectSync {
         }
     }
 
-    /** SHM stores the offset in ms; 0 may also mean "not set", so the phone's zone decides then. */
+    /** SHM stores the offset in ms (0 is UTC); the phone's zone replaces an impossible one. */
     static ZoneOffset zoneOffset(long offsetMs, Instant time) {
         long seconds = offsetMs / 1000L;
-        return offsetMs != 0L && Math.abs(seconds) <= ZoneOffset.MAX.getTotalSeconds()
+        return Math.abs(seconds) <= ZoneOffset.MAX.getTotalSeconds()
                 ? ZoneOffset.ofTotalSeconds((int) seconds)
                 : ZoneId.systemDefault().getRules().getOffset(time);
     }
