@@ -7,6 +7,7 @@ import com.samsung.android.shealthmonitor.bp.roomdata.data.BloodPressureData;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.TimeZone;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +41,8 @@ public final class BpHealthConnectSyncTest {
         BpHealthConnectSync.onBloodPressureSaved(new BloodPressureData(TIME, 0L, 121, 81, 70));
         check(written.poll(3, TimeUnit.SECONDS) != null, "the worker survives a failed write");
 
+        // Not UTC, or the zero check would also pass with the phone's zone.
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
         Instant t = Instant.ofEpochMilli(TIME);
         ZoneOffset local = ZoneId.systemDefault().getRules().getOffset(t);
         check(BpHealthConnectSync.zoneOffset(-10800000L, t).equals(ZoneOffset.ofHours(-3)), "negative offset");
