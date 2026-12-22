@@ -51,7 +51,7 @@ internal fun buildChanges(
 
 class WelcomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(
-        SetupSession.state.value.let { WelcomeUiState(changes = buildChanges(it.packagePrefix, it.watchProfile, it.skippedApps, it.disabledPatches), automation = Automation.state.value) },
+        WelcomeUiState(automation = Automation.state.value),
     )
     val state: StateFlow<WelcomeUiState> = _state.asStateFlow()
     private val link = WatchLink.get(application)
@@ -111,7 +111,11 @@ class WelcomeViewModel(application: Application) : AndroidViewModel(application)
 
     fun onEvent(event: WelcomeEvent) {
         when (event) {
-            WelcomeEvent.ShowChanges -> _state.update { it.copy(changesSheetVisible = true) }
+            WelcomeEvent.ShowChanges -> {
+                // Built when opened: the apps and patches may have changed since this screen was created.
+                val changes = SetupSession.state.value.let { buildChanges(it.packagePrefix, it.watchProfile, it.skippedApps, it.disabledPatches) }
+                _state.update { it.copy(changesSheetVisible = true, changes = changes) }
+            }
             WelcomeEvent.HideChanges -> _state.update { it.copy(changesSheetVisible = false) }
             WelcomeEvent.GetStarted -> preflight.start()
             WelcomeEvent.ConfirmSkip -> preflight.confirm()
